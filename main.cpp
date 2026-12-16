@@ -1,4 +1,5 @@
 #include <QApplication>
+#include "search/NovaSearch.h"
 #include <QStandardPaths>
 #include <QDir>
 #include <QWebEngineView>
@@ -16,6 +17,7 @@
 #include "Logger.h"
 
 int main(int argc, char* argv[]) {
+    Nova::NovaSearch::registerScheme();
     QApplication app(argc, argv);
     app.setApplicationName("NovaBrowser");
     app.setApplicationVersion("1.0.0");

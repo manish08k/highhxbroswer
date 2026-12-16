@@ -19,35 +19,48 @@ void SettingsManager::initialize(const QString& configPath) {
     m_settings = std::make_unique<QSettings>(configPath, QSettings::IniFormat);
 }
 
+
+
+
 void SettingsManager::initSearchEngines() {
-    m_searchEngines["Google"]     = "https://www.google.com/search?q=%1";
-    m_searchEngines["DuckDuckGo"] = "https://duckduckgo.com/?q=%1";
-    m_searchEngines["Bing"]       = "https://www.bing.com/search?q=%1";
-    m_searchEngines["Wikipedia"]  = "https://en.wikipedia.org/wiki/Special:Search?search=%1";
-    m_searchEngines["GitHub"]     = "https://github.com/search?q=%1";
-    m_searchEngines["YouTube"]    = "https://www.youtube.com/results?search_query=%1";
+    m_searchEngines.clear();
+    m_searchEngines["Nova"] = "nova://search/?q=%1";
 }
 
 QString SettingsManager::homepage() const {
-    return value("browser/homepage", "https://www.google.com").toString();
+    return value("browser/homepage",
+                 "nova://search/").toString();
 }
 
 void SettingsManager::setHomepage(const QString& url) {
-    setValue("browser/homepage", url);
+    const QUrl parsed(url.trimmed());
+    if (parsed.isValid() &&
+        (parsed.scheme() == "https" ||
+         parsed.scheme() == "http" ||
+         parsed == QUrl("nova://search/"))) {
+        setValue("browser/homepage", parsed.toString());
+    }
 }
+
+
 
 QString SettingsManager::defaultSearchEngine() const {
-    return value("browser/search_engine", "Google").toString();
+    return "Nova";
 }
 
-void SettingsManager::setDefaultSearchEngine(const QString& name) {
-    setValue("browser/search_engine", name);
+void SettingsManager::setDefaultSearchEngine(
+    const QString& name) {
+    if (m_searchEngines.contains(name))
+        setValue("browser/search_engine", name);
 }
 
-QString SettingsManager::searchUrl(const QString& query) const {
-    const QString engine = defaultSearchEngine();
-    const QString urlTemplate = m_searchEngines.value(engine, m_searchEngines["Google"]);
-    return urlTemplate.arg(QString::fromUtf8(QUrl::toPercentEncoding(query)));
+
+QString SettingsManager::searchUrl(
+    const QString& query) const {
+
+    return QString("nova://search/?q=%1").arg(
+        QString::fromUtf8(
+            QUrl::toPercentEncoding(query.trimmed())));
 }
 
 QStringList SettingsManager::availableSearchEngines() const {

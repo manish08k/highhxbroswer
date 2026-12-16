@@ -1,14 +1,19 @@
 
-# Build artifacts
 build/
-build-*/
-*.app/
-*.dmg
-*.zip
-*.log
+build-verify/
+.nova-backups/
 .DS_Store
 .env
 .env.local
-CMakeCache.txt
-CMakeFiles/
-.ninja_*
+node_modules/
+*.o
+*.dmg
+
+*.backup
+*.backup-*
+.nova-backups/
+build/
+build-verify/
+.DS_Store
+.env
+.env.local
