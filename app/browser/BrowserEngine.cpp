@@ -1,4 +1,5 @@
 #include "BrowserEngine.h"
+#include "search/NovaSearch.h"
 #include "Logger.h"
 #include "SettingsManager.h"
 #include "CacheManager.h"
@@ -29,6 +30,10 @@ void BrowserEngine::initialize(const QString& dataPath) {
     // Private (off-the-record) profile
     m_privateProfile = std::make_unique<QWebEngineProfile>(this);
     setupProfile(m_privateProfile.get(), {});
+
+    auto* search = new NovaSearch(dataPath + "/search.db", this);
+    m_defaultProfile->installUrlSchemeHandler("nova", search);
+    m_privateProfile->installUrlSchemeHandler("nova", search);
 
     // Initialize subsystems
     CacheManager::instance().applyToProfile(m_defaultProfile.get());
