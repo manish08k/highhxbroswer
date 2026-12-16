@@ -347,7 +347,7 @@ void BrowserWindow::onNavigate() { navigateToTextInput(m_urlBar->text().trimmed(
 void BrowserWindow::navigateToTextInput(const QString& text) {
     if (text.isEmpty()) return;
     if (!m_currentTab) openNewTab();
-    QUrl url = isUrl(text) ? QUrl::fromUserInput(text) : QUrl(SettingsManager::instance().searchUrl(text));
+    QUrl url = isUrl(text) ? (text.startsWith("nova:") ? QUrl(text) : QUrl::fromUserInput(text)) : QUrl(SettingsManager::instance().searchUrl(text));
     if (m_currentTab) m_currentTab->navigate(url);
 }
 

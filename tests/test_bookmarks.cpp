@@ -12,7 +12,7 @@ private slots:
     }
 
     void testAddAndCheck() {
-        Nova::BookmarkManager::instance().addBookmark("https://qt.io", "Qt", 0);
+        QVERIFY(Nova::BookmarkManager::instance().addBookmark("https://qt.io", "Qt", 0) > 0);
         QVERIFY(Nova::BookmarkManager::instance().isBookmarked("https://qt.io"));
         QVERIFY(!Nova::BookmarkManager::instance().isBookmarked("https://notbookmarked.io"));
     }
@@ -31,6 +31,11 @@ private slots:
         const auto bms = Nova::BookmarkManager::instance().bookmarksInFolder(fid);
         QVERIFY(!bms.isEmpty());
         QCOMPARE(bms[0].url, QString("https://github.com"));
+    }
+
+    void testInvalidFolder() {
+        QCOMPARE(Nova::BookmarkManager::instance().addBookmark("https://invalid.example", "Invalid", -999), qint64(-1));
+        QVERIFY(!Nova::BookmarkManager::instance().isBookmarked("https://invalid.example"));
     }
 
     void testSearch() {
