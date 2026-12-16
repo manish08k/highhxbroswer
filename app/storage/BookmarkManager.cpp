@@ -45,6 +45,7 @@ bool BookmarkManager::createSchema() {
     );
     ok &= m_db->execute("CREATE INDEX IF NOT EXISTS idx_bm_url ON bookmarks(url)");
     ok &= m_db->execute("CREATE INDEX IF NOT EXISTS idx_bm_folder ON bookmarks(folder_id)");
+    ok &= m_db->execute("INSERT OR IGNORE INTO bookmark_folders (id,parent_id,name,created_at) VALUES (0,-1,'Root',0)");
     return ok;
 }
 
@@ -53,10 +54,10 @@ qint64 BookmarkManager::addBookmark(const QString& url, const QString& title,
     qint64 id = -1;
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        m_db->execute(
+        if (!m_db->execute(
             "INSERT INTO bookmarks (folder_id,url,title,favicon,created_at) VALUES (?,?,?,?,?)",
             {folderId, url, title, favicon, QDateTime::currentSecsSinceEpoch()}
-        );
+        )) return -1;
         id = m_db->lastInsertId();
     }
     emit bookmarksChanged();
@@ -145,6 +146,7 @@ qint64 BookmarkManager::createFolder(const QString& name, qint64 parentId) {
 }
 
 void BookmarkManager::renameFolder(qint64 id, const QString& name) {
+    if (id <= 0) return;
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         m_db->execute("UPDATE bookmark_folders SET name=? WHERE id=?", {name, id});
@@ -153,6 +155,7 @@ void BookmarkManager::renameFolder(qint64 id, const QString& name) {
 }
 
 void BookmarkManager::deleteFolder(qint64 id) {
+    if (id <= 0) return;
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         m_db->execute("DELETE FROM bookmark_folders WHERE id=?", {id});
